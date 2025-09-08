@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Угадай страну по факту</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 20px;
+            max-width: 1000px;
+            width: 100%;
+        }
+
+        .card-container {
+            perspective: 1000px;
+            height: 200px;
+        }
+
+        .card {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            cursor: pointer;
+        }
+
+        .card.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+            line-height: 1.3;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+
+        .card-back {
+            transform: rotateY(180deg);
+            background: linear-gradient(135deg, #2196F3, #1976D2);
+            font-size: 18px;
+        }
+
+        .card1 .card-face { background: linear-gradient(135deg, #ff7b4d, #ff5722); }
+        .card2 .card-face { background: linear-gradient(135deg, #ffd54f, #ff9800); }
+        .card3 .card-face { background: linear-gradient(135deg, #4caf50, #2e7d32); }
+        .card4 .card-face { background: linear-gradient(135deg, #e57373, #d32f2f); }
+        .card5 .card-face { 
+            background: linear-gradient(135deg, #64b5f6, #1976d2);
+            font-size: 48px;
+        }
+        .card6 .card-face { background: linear-gradient(135deg, #4caf50, #388e3c); }
+        .card7 .card-face { background: linear-gradient(135deg, #d32f2f, #b71c1c); }
+        .card8 .card-face { background: linear-gradient(135deg, #7b1fa2, #4a148c); }
+        .card9 .card-face { background: linear-gradient(135deg, #00796b, #004d40); }
+
+        .sea-card {
+            cursor: not-allowed;
+            opacity: 0.8;
+        }
+
+        /* Анимация победы для Польши */
+        .poland-victory {
+            animation: polandVictory 2s ease-in-out;
+            z-index: 1000;
+        }
+
+        @keyframes polandVictory {
+            0% {
+                transform: scale(1) rotateY(180deg);
+            }
+            25% {
+                transform: scale(1.3) rotateY(180deg) rotateZ(10deg);
+                box-shadow: 0 0 50px #FFD700;
+            }
+            50% {
+                transform: scale(1.5) rotateY(180deg) rotateZ(-10deg);
+                box-shadow: 0 0 80px #FFD700;
+            }
+            75% {
+                transform: scale(1.3) rotateY(180deg) rotateZ(5deg);
+                box-shadow: 0 0 50px #FFD700;
+            }
+            100% {
+                transform: scale(1) rotateY(180deg);
+                box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            }
+        }
+
+        .fireworks {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        .firework {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            animation: fireworkExplode 1.5s ease-out forwards;
+        }
+
+        @keyframes fireworkExplode {
+            0% {
+                transform: scale(0);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(2);
+                opacity: 0;
+            }
+        }
+
+        .reset-btn {
+            margin-top: 30px;
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #FF6B6B, #FF8E53);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .reset-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+                max-width: 350px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+            
+            .card-face {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>🌍 Угадай страну по факту!</h1>
+    
+    <div class="grid">
+        <!-- Ряд 1 -->
+        <!-- Море (не переворачивается) -->
+        <div class="card-container">
+            <div class="card sea-card card1">
+                <div class="card-face">
+                    МОРЕ
+                </div>
+            </div>
+        </div>
+
+        <!-- Германия -->
+        <div class="card-container">
+            <div class="card card2" data-country="Германия">
+                <div class="card-face">
+                    КРУПНЕЙШАЯ ВОЕННО-МОРСКАЯ БАЗА В САМОМ МАЛЕНЬКОМ МОРСКОМ РЕГИОНЕ
+                </div>
+                <div class="card-face card-back">
+                    🇷🇺<br>РОССИЯ<br><small>Калининградская область</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Литва -->
+        <div class="card-container">
+            <div class="card card3" data-country="Литва">
+                <div class="card-face">
+                    ПЕРВАЯ РЕСПУБЛИКА, ВЫШЕДШАЯ ИЗ СОСТАВА СССР
+                </div>
+                <div class="card-face card-back">
+                    🇱🇹<br>ЛИТВА<br><small>11 марта 1990 года</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ряд 2 -->
+        <!-- Германия -->
+        <div class="card-container">
+            <div class="card card4" data-country="Германия">
+                <div class="card-face">
+                    САМЫЙ ЗАГРУЖЕННЫЙ ПО ГРУЗОПЕРЕВОЗКАМ АЭРОПОРТ
+                </div>
+                <div class="card-face card-back">
+                    🇩🇪<br>ГЕРМАНИЯ<br><small>Аэропорт Франкфурт-на-Майне</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Польша (центр с особой анимацией) -->
+        <div class="card-container">
+            <div class="card card5" data-country="Польша" data-center="true">
+                <div class="card-face">
+                    ?
+                </div>
+                <div class="card-face card-back">
+                    🇵🇱<br>ПОЛЬША<br><small>🎉 ПОБЕДА! 🎉</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Беларусь -->
+        <div class="card-container">
+            <div class="card card6" data-country="Беларусь">
+                <div class="card-face">
+                    ЗЕЛЁНОЕ СЕРДЦЕ ЕВРОПЫ
+                </div>
+                <div class="card-face card-back">
+                    🇧🇾<br>БЕЛАРУСЬ<br><small>40% территории - леса</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ряд 3 -->
+        <!-- Чехия -->
+        <div class="card-container">
+            <div class="card card7" data-country="Чехия">
+                <div class="card-face">
+                    МИРОВОЙ ЛИДЕР ПО ПОТРЕБЛЕНИЮ ПИВА НА ЧЕЛОВЕКА
+                </div>
+                <div class="card-face card-back">
+                    🇨🇿<br>ЧЕХИЯ<br><small>140+ литров на человека в год</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Словакия -->
+        <div class="card-container">
+            <div class="card card8" data-country="Словакия">
+                <div class="card-face">
+                    САМАЯ БОЛЬШАЯ СИСТЕМА КАРСТОВЫХ ПЕЩЕР В ЦЕНТРАЛЬНОЙ ЕВРОПЕ
+                </div>
+                <div class="card-face card-back">
+                    🇸🇰<br>СЛОВАКИЯ<br><small>Словацкий карст</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Украина -->
+        <div class="card-container">
+            <div class="card card9" data-country="Украина">
+                <div class="card-face">
+                    ПО ОДНОЙ ИЗ ВЕРСИЙ ЯВЛЯЕТСЯ ГЕОГРАФИЧЕСКИМ ЦЕНТРОМ ЕВРОПЫ
+                </div>
+                <div class="card-face card-back">
+                    🇺🇦<br>УКРАИНА<br><small>Закарпатская область</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <button class="reset-btn" onclick="resetGame()">🔄 Сбросить игру</button>
+
+    <div class="fireworks" id="fireworks"></div>
+
+    <script>
+        function createFireworks() {
+            const fireworksContainer = document.getElementById('fireworks');
+            const colors = ['#FFD700', '#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FECA57'];
+            
+            for (let i = 0; i < 50; i++) {
+                const firework = document.createElement('div');
+                firework.className = 'firework';
+                firework.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                firework.style.left = Math.random() * 100 + '%';
+                firework.style.top = Math.random() * 100 + '%';
+                firework.style.animationDelay = Math.random() * 1 + 's';
+                fireworksContainer.appendChild(firework);
+            }
+
+            setTimeout(() => {
+                fireworksContainer.innerHTML = '';
+            }, 3000);
+        }
+
+        function flipCard(card) {
+            if (card.classList.contains('sea-card')) return;
+            
+            card.classList.add('flipped');
+            
+            const isCenter = card.dataset.center === 'true';
+            
+            if (isCenter) {
+                setTimeout(() => {
+                    card.classList.add('poland-victory');
+                    createFireworks();
+                }, 400);
+            }
+        }
+
+        function resetGame() {
+            const cards = document.querySelectorAll('.card:not(.sea-card)');
+            cards.forEach(card => {
+                card.classList.remove('flipped', 'poland-victory');
+            });
+            document.getElementById('fireworks').innerHTML = '';
+        }
+
+        // Добавляем обработчики событий
+        document.addEventListener('DOMContentLoaded', () => {
+            const cards = document.querySelectorAll('.card');
+            cards.forEach(card => {
+                card.addEventListener('click', () => flipCard(card));
+            });
+        });
+    </script>
+</body>
+</html>
